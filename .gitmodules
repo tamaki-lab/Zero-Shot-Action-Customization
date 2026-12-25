@@ -1,0 +1,4 @@
+[submodule "thirdparty/T2V-CompBench"]
+	path = thirdparty/T2V-CompBench
+	url = https://github.com/MurakawaTakuya/T2V-CompBench.git
+	shallow = true

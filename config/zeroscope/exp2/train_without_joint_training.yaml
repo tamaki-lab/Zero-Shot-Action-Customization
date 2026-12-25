@@ -1,0 +1,110 @@
+# Experiment 2 (Section 4.3), ZeroScope, without joint training:
+# only the basic-action LoRAs are trained.
+# 17 basic and 22 compositional actions, 10 reference videos per action.
+# Run from the repository root:
+#   python main.py train --model zeroscope --config config/zeroscope/exp2/train_without_joint_training.yaml
+# Relative paths are resolved from backends/zeroscope.
+
+# --- Training procedure (README.md, "ZeroScope training options") ---
+seed: 42
+spatial_lora_in_temporal_loss: false
+spatial_update_timing: after_temporal_backward
+
+# --- Model and output ---
+pretrained_model_path: "./models/zeroscope_v2_576w"
+output_dir: "./outputs/train/exp2_without_joint_training"
+save_pretrained_model: False
+
+# --- LoRA ---
+use_unet_lora: True
+lora_rank: 32
+lora_unet_dropout: 0.1
+# Temporal LoRAs are always one per basic action.
+# Spatial LoRAs: True = one per action class, False = one per video.
+spatial_lora_per_motion_class: True
+
+# --- Data ---
+dataset_types:
+  - "motions"
+# Encode the training videos with the VAE once and reuse the latents.
+cache_latents: True
+cached_latent_dir: null
+train_data:
+  # One directory per action under this path; names must match the lists below.
+  path: "train_data/MiT_and_Kinetics700/"
+  width: 384
+  height: 384
+  use_bucketing: True
+  sample_start_idx: 1
+  fps: 8
+  frame_step: 1
+  n_sample_frames: 16
+  save_preview: True
+  # Basic actions: one temporal LoRA each.
+  verb_dictionary:
+    - "walking"
+    - "running"
+    - "jumping"
+    - "turning"
+    - "throwing"
+    - "somersaulting"
+    - "handstanding"
+    - "kicking"
+    - "punching"
+    - "pushing"
+    - "falling"
+    - "climbing"
+    - "swimming"
+    - "crouching"
+    - "bending"
+    - "swinging"
+    - "lifting"
+  # No compositional actions: no joint training.
+  target_verb: []
+
+# --- Composition weights (Section 3.3) ---
+clip_similarity_temperature: 0.03
+clip_backend: openclip
+clip_model_name: ViT-L-14
+clip_pretrained: openai
+
+# --- Optimization ---
+learning_rate: 5e-4
+adam_weight_decay: 1e-4
+gradient_accumulation_steps: 1
+# The paper evaluates checkpoint 1000.
+max_train_steps: 5000
+checkpointing_steps: 500
+mixed_precision: "fp16"
+gradient_checkpointing: True
+text_encoder_gradient_checkpointing: False
+enable_xformers_memory_efficient_attention: False
+enable_torch_2_attn: True
+use_offset_noise: False
+offset_noise_strength: 0.
+
+# --- Validation during training (not used for the paper's numbers) ---
+# Larger than max_train_steps: no validation.
+validation_steps: 99999
+evaluation_metrics: [viclip_text_alignment]
+validation_data:
+  # ??? is replaced with each action name.
+  prompt:
+    - "A man is ??? in the garden."
+    - "A man is running and jumping in the garden."
+    - "A man is doing hurdle race in the stadium."
+  sample_preview: True
+  num_frames: 16
+  width: 384
+  height: 384
+  num_inference_steps: 30
+  guidance_scale: 12
+  spatial_scale: 0
+  noise_prior: 0
+  seed: 8551187
+  t2v_compbench_action_binding:
+    enabled: true
+    t2v_python: .venv_t2vcompbench/bin/python
+    compbench_root: thirdparty/T2V-CompBench
+    cuda_visible_devices: null
+    model_name: zeroscope_exp2_without_joint_training_validation

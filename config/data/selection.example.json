@@ -1,0 +1,15 @@
+{
+  "description": "Replace sources and hashes with your explicitly selected training clips. No video preprocessing is performed.",
+  "samples": [
+    {
+      "action": "running",
+      "source": "/ABS/raw/running/selected_001.mp4",
+      "sha256": "REPLACE_WITH_THE_SOURCE_FILE_SHA256"
+    },
+    {
+      "action": "jumping",
+      "source": "/ABS/raw/jumping/selected_001.mp4",
+      "sha256": "REPLACE_WITH_THE_SOURCE_FILE_SHA256"
+    }
+  ]
+}

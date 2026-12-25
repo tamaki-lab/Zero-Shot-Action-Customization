@@ -1,0 +1,100 @@
+# Experiment 1 (Section 4.2), ZeroScope, with joint training.
+# 8 basic and 7 compositional actions, 1 reference video per action.
+# Run from the repository root:
+#   python main.py train --model zeroscope --config config/zeroscope/exp1/train.yaml
+# Relative paths are resolved from backends/zeroscope.
+
+# --- Training procedure (README.md, "ZeroScope training options") ---
+# null: no fixed seed.
+seed: null
+spatial_lora_in_temporal_loss: true
+spatial_update_timing: before_temporal_backward
+
+# --- Model and output ---
+pretrained_model_path: "./models/zeroscope_v2_576w"
+output_dir: "./outputs/train/exp1"
+save_pretrained_model: False
+
+# --- LoRA ---
+use_unet_lora: True
+lora_rank: 32
+lora_unet_dropout: 0.1
+# Temporal LoRAs are always one per basic action.
+# Spatial LoRAs: True = one per action class, False = one per video.
+spatial_lora_per_motion_class: False
+
+# --- Data ---
+dataset_types:
+  - "motions"
+# Encode the training videos with the VAE once and reuse the latents.
+cache_latents: True
+cached_latent_dir: null
+train_data:
+  # One directory per action under this path; names must match the lists below.
+  path: "train_data/HMDB51_and_Activity_net_single/"
+  width: 384
+  height: 384
+  use_bucketing: True
+  sample_start_idx: 1
+  fps: 8
+  frame_step: 1
+  n_sample_frames: 16
+  save_preview: True
+  # Basic actions: one temporal LoRA each.
+  verb_dictionary:
+    - "handstanding"
+    - "jumping"
+    - "running"
+    - "somersaulting"
+    - "standing up"
+    - "throwing"
+    - "turning"
+    - "walking"
+  # Compositional actions for joint training (directory names).
+  target_verb:
+    - "Discus throw"
+    - "High jump"
+    - "Javelin throw"
+    - "Long jump"
+    - "Platform dive"
+    - "Triple jump"
+    - "Flic flac"
+
+# --- Composition weights (Section 3.3) ---
+clip_similarity_temperature: 0.03
+clip_backend: hf
+clip_model_name: openai/clip-vit-base-patch32
+
+# --- Optimization ---
+learning_rate: 5e-4
+adam_weight_decay: 1e-4
+gradient_accumulation_steps: 1
+# The paper evaluates checkpoint 1000.
+max_train_steps: 5000
+checkpointing_steps: 250
+mixed_precision: "fp16"
+gradient_checkpointing: True
+text_encoder_gradient_checkpointing: False
+enable_xformers_memory_efficient_attention: False
+enable_torch_2_attn: True
+use_offset_noise: False
+offset_noise_strength: 0.
+
+# --- Validation during training (not used for the paper's numbers) ---
+validation_steps: 500
+evaluation_metrics: [viclip_text_alignment]
+validation_data:
+  # ??? is replaced with each action name.
+  prompt:
+    - "A man is ??? in the garden."
+    - "A man is running and jumping in the garden."
+    - "A man is doing hurdle race in the stadium."
+  sample_preview: True
+  num_frames: 16
+  width: 384
+  height: 384
+  num_inference_steps: 30
+  guidance_scale: 12
+  spatial_scale: 0
+  noise_prior: 0
+  seed: 8551187

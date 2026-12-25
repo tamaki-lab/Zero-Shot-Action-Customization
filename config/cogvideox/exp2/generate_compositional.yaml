@@ -1,0 +1,175 @@
+# Experiment 2 (Section 4.3), CogVideoX, compositional actions.
+# Run from the repository root with the training output to evaluate:
+#   python main.py generate --model cogvideox --config config/cogvideox/exp2/generate_compositional.yaml \
+#       -- --checkpoint-folder outputs/train/exp2
+# Relative paths are resolved from backends/cogvideox.
+
+base_model: THUDM/CogVideoX-5b
+weight_name: pytorch_lora_weights.safetensors
+
+# --- Prompts ---
+# target_action is the action name used for the CLIP composition weights.
+prompt_items:
+- target_action: high jump
+  generation_prompt: A man is doing high jump in the stadium.
+- target_action: long jump
+  generation_prompt: A man is doing long jump in the stadium.
+- target_action: triple jump
+  generation_prompt: A man is doing triple jump in the stadium.
+- target_action: discus throw
+  generation_prompt: A man is doing discus throw in the stadium.
+- target_action: javelin throw
+  generation_prompt: A man is doing javelin throw in the stadium.
+- target_action: pole vault
+  generation_prompt: A man is doing pole vault in the stadium.
+- target_action: hammer throw
+  generation_prompt: A man is doing hammer throw in the stadium.
+- target_action: shot put
+  generation_prompt: A man is doing shot put in the stadium.
+- target_action: platform diving
+  generation_prompt: A man is doing platform diving in the stadium.
+- target_action: flic flac
+  generation_prompt: A man is doing flic flac in the stadium.
+- target_action: cartwheeling
+  generation_prompt: A man is doing cartwheeling in the stadium.
+- target_action: gymnastics tumbling
+  generation_prompt: A man is doing gymnastics tumbling in the stadium.
+- target_action: punching bag
+  generation_prompt: A man is doing punching bag in the stadium.
+- target_action: high kick
+  generation_prompt: A man is doing high kick in the stadium.
+- target_action: swinging baseball bat
+  generation_prompt: A man is doing swinging baseball bat in the stadium.
+- target_action: kicking soccer ball
+  generation_prompt: A man is doing kicking soccer ball in the stadium.
+- target_action: push up
+  generation_prompt: A man is doing push up in the stadium.
+- target_action: pull up
+  generation_prompt: A man is doing pull up in the stadium.
+- target_action: hopscotch
+  generation_prompt: A man is doing hopscotch in the stadium.
+- target_action: faceplanting
+  generation_prompt: A man is doing faceplanting in the stadium.
+- target_action: jumping into pool
+  generation_prompt: A man is doing jumping into pool in the stadium.
+- target_action: picking apples
+  generation_prompt: A man is doing picking apples in the stadium.
+
+# --- LoRAs ---
+# Training output folder (overridden by --checkpoint-folder).
+checkpoint_folder: outputs/train/exp2
+verb_dictionary:
+- walking
+- running
+- jumping
+- turning
+- throwing
+- somersaulting
+- handstanding
+- kicking
+- punching
+- pushing
+- falling
+- climbing
+- swimming
+- crouching
+- bending
+- swinging
+- lifting
+lora_paths:
+  walking: '{checkpoint_folder}/checkpoint-1000/motion_loras/walking'
+  running: '{checkpoint_folder}/checkpoint-1000/motion_loras/running'
+  jumping: '{checkpoint_folder}/checkpoint-1000/motion_loras/jumping'
+  turning: '{checkpoint_folder}/checkpoint-1000/motion_loras/turning'
+  throwing: '{checkpoint_folder}/checkpoint-1000/motion_loras/throwing'
+  somersaulting: '{checkpoint_folder}/checkpoint-1000/motion_loras/somersaulting'
+  handstanding: '{checkpoint_folder}/checkpoint-1000/motion_loras/handstanding'
+  kicking: '{checkpoint_folder}/checkpoint-1000/motion_loras/kicking'
+  punching: '{checkpoint_folder}/checkpoint-1000/motion_loras/punching'
+  pushing: '{checkpoint_folder}/checkpoint-1000/motion_loras/pushing'
+  falling: '{checkpoint_folder}/checkpoint-1000/motion_loras/falling'
+  climbing: '{checkpoint_folder}/checkpoint-1000/motion_loras/climbing'
+  swimming: '{checkpoint_folder}/checkpoint-1000/motion_loras/swimming'
+  crouching: '{checkpoint_folder}/checkpoint-1000/motion_loras/crouching'
+  bending: '{checkpoint_folder}/checkpoint-1000/motion_loras/bending'
+  swinging: '{checkpoint_folder}/checkpoint-1000/motion_loras/swinging'
+  lifting: '{checkpoint_folder}/checkpoint-1000/motion_loras/lifting'
+lora_scale: 1.0
+motion: null
+
+# --- Composition weights (Section 3.3) ---
+clip_similarity_temperature: 0.03
+clip_top_k: 0
+clip_model_name: open_clip:ViT-L-14/openai
+clip_text_template: '{motion}'
+
+# --- Sampling ---
+output_dir: outputs/inference/exp2/compositional/{run_id}
+metadata_path: '{output_dir}/metadata.jsonl'
+num_frames: 49
+height: 480
+width: 720
+num_inference_steps: 50
+guidance_scale: 6.0
+dtype: bfloat16
+fps: 8
+repeat_num: 1
+use_dynamic_cfg: true
+enable_sequential_cpu_offload: false
+offload_strategy: none
+scheduler_type: default
+generator_device: cuda
+seeds:
+- 182758
+- 1149702
+- 2320171
+- 2964598
+- 3866455
+- 5637172
+- 5700618
+- 5722834
+- 6483126
+- 9725776
+run:
+  group: compositional
+  name: null
+  timestamp_format: '%Y%m%d_%H%M%S'
+runtime:
+  cuda_visible_devices: null
+comet:
+  enabled: true
+  name: cogvideox_exp2_compositional
+  step: 1000
+  tags:
+  - cogvideox
+  - exp2
+  - compositional
+
+# --- Evaluation (Section 4.1) ---
+evaluation:
+  enabled: true
+  records_path: '{output_dir}/eval_records.json'
+  t2v_compbench_action_binding:
+    enabled: true
+    t2v_python: .venv_t2vcompbench/bin/python
+    compbench_root: thirdparty/T2V-CompBench
+    read_prompt_file: '{output_dir}/action_binding_test.json'
+    output_path: '{output_dir}/t2v_compbench/action_binding'
+    output_grid_path: '{output_dir}/t2v_compbench/action_binding_grid'
+    cuda_visible_devices: null
+    model_name: cogvideox_exp2_compositional
+    model_path: liuhaotian/llava-v1.5-13b
+    temperature: 0.1
+    seed: 0
+  viclip_text_alignment:
+    enabled: true
+    python: .venv/bin/python
+    awesome_v2v_root: awesome-diffusion-v2v
+    output_path: '{output_dir}/viclip/text_alignment'
+    cuda_visible_devices: null
+    model_name: cogvideox_exp2_compositional
+    stride: 3
+    num_frames: 8
+  # The paper reports Action Binding and ViCLIP only.
+  v2vbench:
+    enabled: false

@@ -1,0 +1,110 @@
+# Experiment 2 (Section 4.3), ZeroScope, basic actions.
+# Run from the repository root with the training output to evaluate:
+#   python main.py generate --model zeroscope --config config/zeroscope/exp2/generate_basic.yaml \
+#       -- --checkpoint_folder outputs/train/exp2/train_<timestamp>
+# Relative paths are resolved from backends/zeroscope.
+
+model: "./models/zeroscope_v2_576w"
+output_dir: "./outputs/inference/exp2/basic"
+
+# --- LoRAs ---
+# Required: the training output folder (given on the command line above).
+checkpoint_folder: ???
+checkpoint_index: 1000
+lora_rank: 32
+lora_scale: 1
+# Spatial (appearance) LoRAs are not applied at generation time.
+apply_spatial_lora: false
+spatial_lora_scale: 0.5
+
+# --- Prompts ---
+# prompt_verb is the action name used for the CLIP composition weights;
+# it must align one to one with prompt.
+prompt:
+  - "A man is walking in the stadium."
+  - "A man is running in the stadium."
+  - "A man is jumping in the stadium."
+  - "A man is turning in the stadium."
+  - "A man is throwing in the stadium."
+  - "A man is somersaulting in the stadium."
+  - "A man is handstanding in the stadium."
+  - "A man is kicking in the stadium."
+  - "A man is punching in the stadium."
+  - "A man is pushing in the stadium."
+  - "A man is falling in the stadium."
+  - "A man is climbing in the stadium."
+  - "A man is swimming in the stadium."
+  - "A man is crouching in the stadium."
+  - "A man is bending in the stadium."
+  - "A man is swinging in the stadium."
+  - "A man is lifting in the stadium."
+prompt_verb:
+  - "walking"
+  - "running"
+  - "jumping"
+  - "turning"
+  - "throwing"
+  - "somersaulting"
+  - "handstanding"
+  - "kicking"
+  - "punching"
+  - "pushing"
+  - "falling"
+  - "climbing"
+  - "swimming"
+  - "crouching"
+  - "bending"
+  - "swinging"
+  - "lifting"
+negative_prompt: null
+
+# --- Composition weights (Section 3.3) ---
+clip_similarity_temperature: 0.03
+clip_top_k: 0
+clip_backend: openclip
+clip_model_name: ViT-L-14
+clip_pretrained: openai
+
+# --- Sampling ---
+width: 384
+height: 384
+num_frames: 16
+fps: 8
+num_steps: 30
+guidance_scale: 12
+batch_size: 1
+noise_prior: 0
+motion: null
+device: "cuda"
+xformers: false
+sdp: true
+# One video per seed and prompt.
+seed: null
+repeat_num: 1
+seeds:
+  - 182758
+  - 1149702
+  - 2320171
+  - 2964598
+  - 3866455
+  - 5637172
+  - 5700618
+  - 5722834
+  - 6483126
+  - 9725776
+
+# --- Evaluation (Section 4.1) ---
+disable_comet: false
+disable_validation: false
+validation_device: "cuda"
+# The paper reports ViCLIP; the other V2VBench metrics need extra model files.
+evaluation_metrics: [viclip_text_alignment]
+t2v_compbench_action_binding:
+  enabled: true
+  t2v_python: .venv_t2vcompbench/bin/python
+  compbench_root: thirdparty/T2V-CompBench
+  cuda_visible_devices: null
+  model_name: zeroscope_exp2_basic
+  model_path: liuhaotian/llava-v1.5-13b
+  temperature: 0.1
+  seed: 0

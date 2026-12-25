@@ -1,0 +1,10 @@
+{
+  "comet": "auto",
+  "comet_config": null,
+  "zeroscope": {
+    "python": "/path/to/zeroscope-environment/bin/python"
+  },
+  "cogvideox": {
+    "python": "/path/to/cogvideox-environment/bin/python"
+  }
+}

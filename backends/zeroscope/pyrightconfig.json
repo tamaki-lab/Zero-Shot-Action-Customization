@@ -1,0 +1,10 @@
+{
+    "exclude": [
+        "comet_logs/**",
+        "train_data/**",
+        ".git/",
+        "venv/",
+        "outputs/",
+        "inference_results/"
+    ]
+}

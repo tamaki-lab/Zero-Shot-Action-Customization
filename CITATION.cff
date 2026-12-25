@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: >-
+  If you use this code, please cite the paper below.
+title: Zero-Shot Action Customization by composing LoRAs with CLIP-based weights
+license: Apache-2.0
+authors:
+  - family-names: Murakawa
+    given-names: Takuya
+  - family-names: Ogata
+    given-names: Yuki
+  - family-names: Ding
+    given-names: Ning
+  - family-names: Tamaki
+    given-names: Toru
+preferred-citation:
+  type: conference-paper
+  title: Zero-Shot Action Customization by composing LoRAs with CLIP-based weights
+  authors:
+    - family-names: Murakawa
+      given-names: Takuya
+    - family-names: Ogata
+      given-names: Yuki
+    - family-names: Ding
+      given-names: Ning
+    - family-names: Tamaki
+      given-names: Toru
+  collection-title: Proceedings of the Asian Conference on Computer Vision (ACCV) Workshops
+  month: 12
+  year: 2026
+  start: 150
+  end: 169
+  url: https://openaccess.thecvf.com/content/ACCV2026W/MLCSA2026/html/Murakawa_Zero-Shot_Action_Customization_by_composing_LoRAs_with_CLIP-based_weights_ACCVW_2026_paper.html

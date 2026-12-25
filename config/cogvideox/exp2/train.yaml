@@ -1,0 +1,121 @@
+# Experiment 2 (Section 4.3), CogVideoX, with joint training.
+# Run from the repository root:
+#   python main.py train --model cogvideox --config config/cogvideox/exp2/train.yaml
+# Relative paths are resolved from backends/cogvideox. The composition weights are
+# computed from the action names (Section 3.3).
+experiment_name: exp2
+pretrained_model_path: THUDM/CogVideoX-5b
+output_dir: outputs/train/exp2
+report_to: none
+tracker_name: cogvideox-motion-lora
+use_comet: true
+comet_tags:
+- cogvideox
+- motion-lora
+- exp2
+- mit-kinetics700
+comet_log_checkpoints: false
+model:
+  model_path: THUDM/CogVideoX-5b
+  model_name: cogvideox-t2v
+  model_type: t2v
+  training_type: lora
+runtime:
+  cuda_visible_devices: '0'
+  tokenizers_parallelism: false
+accelerate:
+  config_file: null
+train_data:
+  width: 480
+  height: 320
+  n_sample_frames: 49
+  path: train_data/MiT_and_Kinetics700
+  verb_dictionary:
+  - walking
+  - running
+  - jumping
+  - turning
+  - throwing
+  - somersaulting
+  - handstanding
+  - kicking
+  - punching
+  - pushing
+  - falling
+  - climbing
+  - swimming
+  - crouching
+  - bending
+  - swinging
+  - lifting
+  target_verb:
+  - high_jump
+  - long_jump
+  - triple_jump
+  - discus_throw
+  - javelin_throw
+  - pole_vault
+  - hammer_throw
+  - shot_put
+  - platform_diving
+  - flic_flac
+  - cartwheeling
+  - gymnastics_tumbling
+  - punching_bag
+  - high_kick
+  - swinging_baseball_bat
+  - kicking_soccer_ball
+  - push_up
+  - pull_up
+  - hopscotch
+  - faceplanting
+  - jumping_into_pool
+  - picking_apples
+data:
+  caption_column: prompt.txt
+  video_column: videos.txt
+training:
+  train_epochs: 10
+  train_steps: 5000
+  seed: 42
+  batch_size: 1
+  gradient_accumulation_steps: 1
+  mixed_precision: bf16
+  learning_rate: 2.0e-05
+  optimizer: adamw
+  lr_scheduler: constant_with_warmup
+  lr_warmup_steps: 100
+  gradient_checkpointing: true
+  enable_slicing: true
+  enable_tiling: true
+system:
+  num_workers: 8
+  pin_memory: true
+  nccl_timeout: 1800
+lora:
+  rank: 128
+  lora_alpha: 64
+  target_modules:
+  - to_q
+  - to_k
+  - to_v
+  - to_out.0
+motion_lora:
+  init: scratch
+  motion_dataset_mode: true
+  motion_separate_optimizers: true
+  motion_prompt_template: A man is doing {motion} in the stadium.
+  motion_prompt_template_basic: A man is {motion} in the stadium.
+  motion_prompt_template_composite: A man is doing {motion} in the stadium.
+  clip_similarity_temperature: 0.03
+  clip_top_k: 0
+  clip_model_name: open_clip:ViT-L-14/openai
+  clip_text_template: "{motion}"
+  motion_lora_scale: 1.0
+  motion_lora_weight_name: pytorch_lora_weights.safetensors
+checkpoint:
+  checkpointing_steps: 500
+  checkpointing_limit: 10
+  resume_from_checkpoint: null
+validation:
+  do_validation: false

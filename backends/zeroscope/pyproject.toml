@@ -1,0 +1,55 @@
+# ruff.toml -- project root
+# Ruff (>= 0.6) configuration. The latest schema, supporting both lint and format.
+
+# ----------------------------
+# Top-level (common settings)
+# ----------------------------
+line-length = 120            # Reference length for E501 etc. & wrap target of the formatter
+target-version = "py312"
+fix = true                   # Enable auto-fix by default (same as the CLI --fix)
+force-exclude = true         # Strictly apply exclude even to explicitly specified files
+
+# Exclude from analysis (glob)
+# A single-path pattern matches anywhere in the tree
+exclude = [".git", "venv", "comet_logs", "outputs", "inference_results", "train_data"]
+
+# ----------------------------
+# Linter settings
+# ----------------------------
+[lint]
+select = [
+  "F",     # pyflakes
+  "E",     # pycodestyle Errors
+  "W",     # pycodestyle Warnings
+  "I",     # isort
+  "UP",    # pyupgrade
+  "B",     # flake8-bugbear
+  "C90",   # mccabe
+]
+# Line length is left to the formatter, so disable E501
+ignore = [
+  "E501",
+]
+
+# Per-file exceptions (effective only if you actually use D or S)
+[lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "D", "B018"]  # Tests: asserts and docstrings are not enforced, etc.
+"scripts/*.py"  = ["E402"]               # Allow imports other than at the top
+
+# Detailed settings for flake8-type-checking (TCH rules)
+[lint.flake8-type-checking]
+# Wildcards are not allowed here. List module names
+exempt-modules = ["cv2"]
+# If needed:
+# quote-annotations = true
+# runtime-evaluated-base-classes = ["pydantic.BaseModel", "sqlalchemy.orm.DeclarativeBase"]
+# strict = true
+
+# Reference:
+# - To enable docstring rules (pydocstyle), add "D" to select.
+#   Then, to exclude only specific rules, add "D100", "D101", "D103", etc. to ignore.
+# - To use "S" (Bandit equivalent), add "S" to select.
+
+[tool.ruff.format]
+quote-style = "double"
+skip-magic-trailing-comma = false
