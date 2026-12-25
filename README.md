@@ -87,7 +87,7 @@ name; the loader selects the architecture from it.
 
 Reference videos are taken from [HMDB51](https://serre-lab.clps.brown.edu/resource/hmdb-a-large-human-motion-database/)
 and [ActivityNet](http://activity-net.org/) (Experiment 1, one video per action) and
-from [Moments in Time](http://moments.csail.mit.edu/), [Kinetics-700](https://github.com/cvdfoundation/kinetics-dataset)
+from [Moments in Time](https://arxiv.org/abs/1801.03150), [Kinetics-700](https://github.com/cvdfoundation/kinetics-dataset)
 and HMDB51 (Experiment 2, ten videos per action). The videos are not redistributed.
 Place them in one directory per action; the directory name must equal the action
 name in the training config:
